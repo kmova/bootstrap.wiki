@@ -38,7 +38,7 @@ None
 
 Releases prior to 1.0 have been deprecated. The steps to upgrade are [here](https://github.com/openebs/openebs/tree/master/k8s/upgrades).
 
-The minimum recommended velero version to be used with OpenEBS is TODO.
+The minimum recommended velero version to be used with OpenEBS is 1.4.0 or higher.
 
 ### Breaking Changes
 
@@ -66,9 +66,13 @@ The minimum recommended velero version to be used with OpenEBS is TODO.
   - Add additional validations for Scale-up/down operations on CSPC pools. 
   - Add additional integration and unit tests. 
 
-- **[NDM]** Continuing to make progress on the NDM feature added in OpenEBS v1.10.0 to help with discovering partitions and virtual drives that don't have any uniquely identifiable attributes like a serial number or wwn. [openebs/node-disk-manager#386](https://github.com/openebs/node-disk-manager/pull/386). This feature makes use of the partition/filesystem id if it exists or will create a partition on an empty block device and use that partition id for unique identification. This feature is not yet ready for production use cases and can be enabled via a feature gate flag. The feature gate can be enabled by adding an additional arg (`--feature-gates=`) to NDM DaemonSet or via Helm flag `featureGates.GPTBasedUUID.featureGateFlag=GPTBasedUUID`. In the current release, we continued working on supporting the migration of older Block Devices to make use of the new UUID feature. 
+- **[NDM]** Continuing to make progress on the NDM feature added in OpenEBS v1.10.0 to help with discovering partitions and virtual drives that don't have any uniquely identifiable attributes like a serial number or wwn. [openebs/node-disk-manager#386](https://github.com/openebs/node-disk-manager/pull/386). This feature makes use of the partition/filesystem id if it exists or will create a partition on an empty block device and use that partition id for unique identification. This feature is not yet ready for production use cases and can be enabled via a feature gate flag. The feature gate can be enabled by:
+  - adding an additional arg (`--feature-gates=GPTBasedUUID`) to NDM DaemonSet, in case of Operator/YAML based install or 
+  - via Helm flags `featureGates.enabled=true` and `featureGates.GPTBasedUUID.featureGateFlag=GPTBasedUUID`. 
 
-- **[Support for ARM images]** In this release added support for Multi-arch images for NDM components. Thanks to @xUnholy. We are in the process of adding the multi-arch support to other repositories in the upcoming release. We have a lot of new users trying out the ARM images, providing feedback, and helping with adding new features. We need more support/help with running tests on different flavors of ARM. If you would like to help out, please join us on [Slack](#support). You can use this [YAML](http://openebs.github.io/charts/openebs-operator-arm-dev.yaml) to install Dynamic Local PV provisioner for your power nodes. 
+  In the current release, we continued working on supporting the migration of older Block Devices to make use of the new UUID feature. 
+
+- **[Support for ARM images]** In this release added support for Multi-arch images for NDM components. Thanks to @xUnholy. We are in the process of adding the multi-arch support to other repositories in the upcoming release. We have a lot of new users trying out the ARM images, providing feedback, and helping with adding new features. We need more support/help with running tests on different flavors of ARM. If you would like to help out, please join us on [Slack](#support). You can use this [YAML](http://openebs.github.io/charts/openebs-operator-arm-dev.yaml) to install Dynamic Local PV provisioner for your ARM64 nodes. 
 
 - **[Support for PowerPC images]** We have NDM, Local PV Provisioner images ready to be tested. If you are interested in helping us take this forward, please join our active contributor and user community on [Slack](#support). You can use this [YAML](http://openebs.github.io/charts/openebs-operator-lite-ppc64le.yaml) to install Dynamic Local PV provisioner for your power nodes. 
 
@@ -77,7 +81,7 @@ The minimum recommended velero version to be used with OpenEBS is TODO.
 ### Enhancements 
 - [Build] Refactor and add multi-arch image generation support on the NDM repo. [node-disk-manager#428](https://github.com/openebs/node-disk-manager/pull/428) (@xUnholy)
 - [Install] Support specifying the webhook validation policy to fail/ignore via ENV (`ADMISSION_WEBHOOK_FAILURE_POLICY`) on admission server deployment. [maya#1726](https://github.com/openebs/maya/pull/1726) (@prateekpandey14)
-- [NDM] Enhanced NDM Operator to attach events to BDC CR while processing BDC requests. [node-disk-manager#425](https://github.com/openebs/node-disk-manager/pull/425) (@rahulchheda)
+- [NDM] Enhanced NDM Operator to attach events to BDC CR while processing BDC operations. [node-disk-manager#425](https://github.com/openebs/node-disk-manager/pull/425) (@rahulchheda)
 - [ZFS Local PV] Add support for btrfs as an additional FS Type. [zfs-localpv#170](https://github.com/openebs/zfs-localpv/pull/170) (@pawanpraka1, @mikroskeem)
 - [ZFS Local PV] Add support for shared mount. [zfs-localpv#164](https://github.com/openebs/zfs-localpv/pull/164) (@pawanpraka1, @stevefan1999-personal)
 - [ZFS Local PV] Refactored the code to make use of klog, added additional BDD tests. (@pawanpraka1, @vaniisgh)
@@ -92,13 +96,15 @@ The minimum recommended velero version to be used with OpenEBS is TODO.
 
 ### E2E Testing Updates
 
-- [New Test - ZFS Local PV] Validate raw-block-volume support [e2e-tests#350](https://github.com/openebs/e2e-tests/pull/350) (@w3aman)
-- [New Test - ZFS Local PV] Validate custom-topology support [e2e-tests$364](https://github.com/openebs/e2e-tests/pull/364) (@w3aman)
-- [New Test - ZFS Local PV] Validate ZFS PV provisioning by introducing chaos -docker/kubelet restarts.  [e2e-tests$368](https://github.com/openebs/e2e-tests/pull/368) (@w3aman)
-- [New Test - cStor CSPC] Validate cStor Provisioning by introducing chaos - restart cstor-pool-mgmt [e2e-tests$370](https://github.com/openebs/e2e-tests/pull/370) (@nsathyaseelan)
-- [New Testing - Backup/Restore cStor] Validate restore or remote backup in different namespace. [e2e-tests$372](https://github.com/openebs/e2e-tests/pull/372)(@shashank855)
-- [New Testing - Backup/Restore cStor] Validate Backup/Restore using non-default S3 profile. [e2e-tests$366](https://github.com/openebs/e2e-tests/pull/366) (@shashank855)
-
+- [New Test - Backup/Restore] Validate Backup/Restore on cStor Volumes provisioned via CSI driver. [e2e-tests#416](https://github.com/openebs/e2e-tests/pull/416) (@shashank855)
+- [New Test - ZFS Local PV] Validate support for btrfs filesystem. [e2e-tests#437](https://github.com/openebs/e2e-tests/pull/437) (@w3aman)
+- [New Test - cStor CSPC/CSI] Validate upgrade of cStor Pools and Volumes using the new schema. [e2e-tests#421](https://github.com/openebs/e2e-tests/pull/421) (@nsathyaseelan)
+- [New Test - cStor CSPC/CSI] Validate migration of cStor Pools and Volumes from old to new schema. [e2e-tests#434](https://github.com/openebs/e2e-tests/pull/434) (@nsathyaseelan)
+- [Enhance Test - cStor CSPC/CSI] Validate cStor operations by introducing network delay in cstor csi target pods. [e2e-tests#427](https://github.com/openebs/e2e-tests/pull/427) (@nsathyaseelan)
+- [Enhance Test - Backup/Restore] Upgrade the automation pipeline to use Velero 1.4.0. [e2e-tests#403](https://github.com/openebs/e2e-tests/pull/403) (@shashank855)
+- [Enhance Test - ZFS Local PV] Validate that scaling down the application prior to creating snapshot will take app consistent snapshot. [e2e-tests#440](https://github.com/openebs/e2e-tests/pull/440) [e2e-tests#445](https://github.com/openebs/e2e-tests/pull/445)(@w3aman)
+- [Manual Test - ZFS Local PV] Validate on CentOS-based cluster. 
+- [Manual Test - ZFS Local PV] Validate using ZFS Local PV with a shared mount option. 
 
 ### E2E Platform Updates
 
@@ -219,11 +225,11 @@ For a more comprehensive list of open issues uncovered through e2e and community
 
 - The current version of OpenEBS cStor is not optimized for performance-sensitive applications.
 
-- Upgrade of alpha features like cStor Pools using new schema (CSPC), cStor CSI Driver, Jiva CSI Driver, MayaStor, and ZFS Local PV are not supported.
+- Upgrade of alpha features like cStor Pools using new schema (CSPC), cStor CSI Driver, Jiva CSI Driver, and Mayastor are not supported.
 
 - A healthy volume(cStor or Jiva) which has a slow replica due to disk slowness or has huge network latency can cause volume read-only. In this case, a write IO to that slow replica takes more than 15-30 seconds to communicate with its controller which might cause disconnection from the initiator.
 
-- Overprovisioning is enabled by default on cStor volumes. In case of application such as ElasticSearch, Postgresql  which uses `ext4` filesystem without unmap support and when a data is written and modified, `ext4` tends to use new blocks of storage without sending any delete (unmap) requests back to the underlying block storage - like cStor. This can be avoided by setting a configuration on storage class based on resource quota to set a limit on the sum of capacity allocated to all the PVCs to be within the available capacity of the underlying cStor Pools. Further details are tracked [here](https://github.com/openebs/openebs/issues/2855).
+- Overprovisioning is enabled by default on cStor volumes. In case of application such as ElasticSearch, Postgresql which uses `ext4` filesystem without unmap support and when a data is written and modified, `ext4` tends to use new blocks of storage without sending any delete (unmap) requests back to the underlying block storage - like cStor. This can be avoided by setting a configuration on storage class based on resource quota to set a limit on the sum of capacity allocated to all the PVCs to be within the available capacity of the underlying cStor Pools. Further details are tracked [here](https://github.com/openebs/openebs/issues/2855).
 
 - cStor volume will be offline when ReplicationFactor is not greater than 50% and then cStor volume will not come online automatically and then reconstructing data to recovered replicas. It requires manual steps to make the volume online and reconstruct the data to the replaced replicas from a healthy replica once the cStor volume is online.
 
